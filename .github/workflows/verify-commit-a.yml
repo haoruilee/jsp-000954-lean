@@ -31,21 +31,47 @@ jobs:
           lake exe cache get
           lake build JSP000954 verification.SemanticBridge
 
-      - name: "Run --trust=0, per-leaf leanchecker, and #print axioms audit on Commit A"
+      - name: "Run --trust=0, per-leaf leanchecker, single-module JSP000954 replay, and #print axioms audit on Commit A"
         run: |
           set -euo pipefail
-          lake env lean --trust=0 -DwarningAsError=true JSP000954/ExpSums.lean
-          lake env lean --trust=0 -DwarningAsError=true JSP000954/Equidist.lean
-          lake env lean --trust=0 -DwarningAsError=true JSP000954/TailBound.lean
-          lake env lean --trust=0 -DwarningAsError=true JSP000954/Sieve.lean
-          lake env lean --trust=0 -DwarningAsError=true JSP000954.lean
-          lake env lean --trust=0 -DwarningAsError=true verification/SemanticBridge.lean
-          lake env leanchecker JSP000954.ExpSums
-          lake env leanchecker JSP000954.Equidist
-          lake env leanchecker JSP000954.TailBound
-          lake env leanchecker JSP000954.Sieve
-          lake env leanchecker JSP000954
-          lake env leanchecker verification.SemanticBridge
+          for f in \
+            JSP000954/ExpSums.lean \
+            JSP000954/Equidist.lean \
+            JSP000954/TailBound.lean \
+            JSP000954/Sieve.lean \
+            JSP000954.lean \
+            verification/SemanticBridge.lean; do
+            echo "=== lean --trust=0 -DwarningAsError=true $f ==="
+            lake env lean --trust=0 -DwarningAsError=true "$f"
+          done
+          # Run leanchecker only on the 5 true leaf modules (~6.3 GiB RSS each).
+          # Prefix `leanchecker JSP000954` checks all 5 JSP000954* modules concurrently (~18.4 GiB RSS),
+          # which exceeds the 16 GiB RAM limit of standard ubuntu-24.04 runners.
+          for m in \
+            JSP000954.ExpSums \
+            JSP000954.Equidist \
+            JSP000954.TailBound \
+            JSP000954.Sieve \
+            verification.SemanticBridge; do
+            echo "=== leanchecker $m ==="
+            lake env leanchecker "$m"
+          done
+          echo "=== single-module Environment.replay JSP000954 (trustLevel := 0) ==="
+          lake env lean --stdin <<'EOF'
+          import Lean
+          open Lean
+          #eval do
+            initSearchPath (← findSysroot)
+            let mod : Name := `JSP000954
+            let (modData, _) ← readModuleData (← findOLean mod)
+            let env ← importModules modData.imports {} (trustLevel := 0)
+            let mut constMap : Std.HashMap Name ConstantInfo := {}
+            for c in modData.constants do
+              constMap := constMap.insert c.name c
+            let _ ← env.replay constMap
+            IO.println s!"REPLAY_OK {mod} ({modData.constants.size} constants)"
+          EOF
+          echo "=== #print axioms on all 5 targets ==="
           OUT=$(lake env lean --trust=0 --stdin <<'EOF'
           import JSP000954
           import verification.SemanticBridge
