@@ -13,8 +13,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import JSP000954.Equidist
-import JSP000954.TailBound
+module
+
+public import JSP000954.Equidist
+public import JSP000954.TailBound
+
+@[expose] public section
 
 /-!
 # Truncated Möbius Sieve and Main Density Theorem for JSP-000954

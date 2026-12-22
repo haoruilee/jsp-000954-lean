@@ -13,7 +13,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import JSP000954.ExpSums
+module
+
+public import JSP000954.ExpSums
+
+@[expose] public section
 
 /-!
 # Equidistribution of `c * m ^ α` mod 1 (Lemma 1)
@@ -119,7 +123,7 @@ lemma norm_sum_rpow_tendsto_zero {c β : ℝ} (hc : c ≠ 0) (hβpos : 0 < β)
       ‖∑ m ∈ Finset.Icc 1 M, e (c * (m : ℝ) ^ β)‖ ≤ (2 * B : ℝ) + (ε / 4) * (M : ℝ) := by
     intro M
     induction M using Nat.strong_induction_on with
-    | h M ih =>
+    | ind M ih =>
         by_cases hMB : M ≤ 2 * B
         · have htriv : ‖∑ m ∈ Finset.Icc 1 M, e (c * (m : ℝ) ^ β)‖ ≤ (M : ℝ) :=
             (norm_sum_le _ _).trans (by simp [norm_e, Nat.card_Icc])

@@ -13,7 +13,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import JSP000954
+module
+
+public import JSP000954
+
+@[expose] public section
 
 /-!
 # Independent Pure-Mathlib Semantic Bridge for JSP-000954 (Erdős Problem #1149)

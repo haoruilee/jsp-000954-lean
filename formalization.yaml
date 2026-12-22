@@ -1,0 +1,53 @@
+version: v0.4
+project:
+  name: 'JSP-000954: Density of Integers Coprime to Floor of Nonintegral Powers (Erdős #1149)'
+  description: 'Clean-room, unconditional Lean 4 (v4.36.0, pure Mathlib) formalization of Bergelson–Richter (2017) for Erdős Problem #1149 (JSP-000954): for every real non-integer α > 0, the natural density of integers n >= 1 with gcd(n, floor(n^α)) = 1 equals 6 / π^2.'
+  authors:
+  - haoruilee
+  responsible_maintainers:
+  - haoruilee
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N37
+  - 11B05
+  - 68V20
+sources:
+- title: 'On the density of coprime tuples of the form (n, ⌊f_1(n)⌋, ..., ⌊f_k(n)⌋), where f_1, ..., f_k are functions from a Hardy field'
+  authors:
+  - Vitaly Bergelson
+  - Florian Karl Richter
+  type: paper
+  location: https://arxiv.org/abs/1611.08044
+  relationship: background
+  note: 'Classical Hardy-field result (Springer 2017, pp. 109-135) for Erdős Problem #1149 (JSP-000954); this repository gives a self-contained pure-Mathlib elementary proof via exponential sums, equidistribution, tail bounds, and Möbius sieving.'
+- title: 'Erdős Problem #1149'
+  type: other
+  location: https://www.erdosproblems.com/1149
+  relationship: formalizes
+  note: 'Problem statement matching FormalConjectures/ErdosProblems/1149.lean.'
+status:
+  scope: 'Complete unconditional proof of Erdős Problem #1149 (JSP-000954) for all real non-integer α > 0, ported from Commit A 4e663aa2a851be5b311206cf587b1885038bac31 (v4.34.1) to Lean v4.36.0 module format for Palomar verification.'
+  proof_commit: 4e663aa2a851be5b311206cf587b1885038bac31
+  toolchain: leanprover/lean4:v4.36.0
+  target_theorems:
+  - Erdos1149.erdos_1149
+  - JSP000954.erdos_1149_tendsto
+  - JSP000954Audit.ambient_erdos_1149_unfolded_ncard
+  - JSP000954Audit.ambient_jsp_000954_catalog_gcd
+  - JSP000954Audit.ambient_erdos_1149_int_floor
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: AI coding agents under human direction and independent verification
+    prompting_notes: 'Clean-room proof directed, reviewed, and verified by @haoruilee; all target theorems are kernel-checked with zero sorry, zero custom axioms, and zero native_decide.'
+review:
+  status: 'Palomar v4.36.0 port branch staged from immutable Proof Commit A 4e663aa2a851be5b311206cf587b1885038bac31.'

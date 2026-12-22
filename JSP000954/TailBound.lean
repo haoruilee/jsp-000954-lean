@@ -13,7 +13,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import JSP000954.ExpSums
+module
+
+public import JSP000954.ExpSums
+
+@[expose] public section
 
 /-!
 # Tail Bound for `∑_{D < d < N} #{1 ≤ n < N : d ∣ n ∧ d ∣ ⌊n^α⌋}` (Lemma 2)
@@ -232,7 +236,7 @@ lemma peel_rpow_sum (j : ℕ) {c β : ℝ} (hc : c ≠ 0)
     exact hrec A₂ hA12 le_rfl
   intro M
   induction M using Nat.strong_induction_on with
-  | h M ih =>
+  | ind M ih =>
       intro hM1 hM2
       by_cases hsmall : ((M + 1 - A₁ : ℕ) : ℝ) ≤ (A₁ : ℝ) / (Q : ℝ) + 1
       · have htriv : ‖∑ m ∈ Finset.Icc A₁ M, e (c * (m : ℝ) ^ β)‖ ≤ ((M + 1 - A₁ : ℕ) : ℝ) := by
