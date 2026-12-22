@@ -1,0 +1,78 @@
+name: Verify Proof Commit A (4e663aa2a851)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-commit-a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout immutable Proof Commit A (4e663aa2a851be5b311206cf587b1885038bac31)
+        uses: actions/checkout@v4
+        with:
+          ref: 4e663aa2a851be5b311206cf587b1885038bac31
+
+      - name: Verify exact Commit A SHA
+        run: |
+          test "$(git rev-parse HEAD)" = "4e663aa2a851be5b311206cf587b1885038bac31"
+          git status --short
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" show
+
+      - name: Hydrate Mathlib cache and build clean from source
+        run: |
+          lake exe cache get
+          lake build JSP000954 verification.SemanticBridge
+
+      - name: "Run --trust=0, per-leaf leanchecker, and #print axioms audit on Commit A"
+        run: |
+          set -euo pipefail
+          lake env lean --trust=0 -DwarningAsError=true JSP000954/ExpSums.lean
+          lake env lean --trust=0 -DwarningAsError=true JSP000954/Equidist.lean
+          lake env lean --trust=0 -DwarningAsError=true JSP000954/TailBound.lean
+          lake env lean --trust=0 -DwarningAsError=true JSP000954/Sieve.lean
+          lake env lean --trust=0 -DwarningAsError=true JSP000954.lean
+          lake env lean --trust=0 -DwarningAsError=true verification/SemanticBridge.lean
+          lake env leanchecker JSP000954.ExpSums
+          lake env leanchecker JSP000954.Equidist
+          lake env leanchecker JSP000954.TailBound
+          lake env leanchecker JSP000954.Sieve
+          lake env leanchecker JSP000954
+          lake env leanchecker verification.SemanticBridge
+          OUT=$(lake env lean --trust=0 --stdin <<'EOF'
+          import JSP000954
+          import verification.SemanticBridge
+          #print axioms Erdos1149.erdos_1149
+          #print axioms JSP000954.erdos_1149_tendsto
+          #print axioms JSP000954Audit.ambient_erdos_1149_unfolded_ncard
+          #print axioms JSP000954Audit.ambient_jsp_000954_catalog_gcd
+          #print axioms JSP000954Audit.ambient_erdos_1149_int_floor
+          EOF
+          )
+          echo "$OUT"
+          python3 - "$OUT" <<'PY'
+          import re, sys
+          out = sys.argv[1]
+          targets = [
+              "Erdos1149.erdos_1149",
+              "JSP000954.erdos_1149_tendsto",
+              "JSP000954Audit.ambient_erdos_1149_unfolded_ncard",
+              "JSP000954Audit.ambient_jsp_000954_catalog_gcd",
+              "JSP000954Audit.ambient_erdos_1149_int_floor",
+          ]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for t in targets:
+              m = re.search(rf"^'{re.escape(t)}' depends on axioms: \[([^\]]*)\]\s*$", out, re.MULTILINE)
+              assert m, f"Missing axioms output for {t}"
+              axioms = {x.strip() for x in m.group(1).split(",") if x.strip()}
+              assert axioms <= allowed, f"Disallowed axioms for {t}: {axioms}"
+              assert axioms == allowed, f"Unexpected axiom set for {t}: {axioms}"
+          print("ALL_5_TARGET_AXIOMS_STANDARD_ONLY")
+          PY

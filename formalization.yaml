@@ -1,0 +1,57 @@
+version: v0.4
+project:
+  name: 'JSP-000954: Density of Integers Coprime to the Floor of a Fixed Nonintegral Power (Erdős #1149)'
+  description: 'Clean-room, sorry-free Lean 4 (v4.34.1) formalization of JSP-000954 (Erdős Problem #1149): for every real number α > 0 that is not an integer, the natural density of positive integers n ≥ 1 with gcd(n, ⌊n^α⌋) = 1 equals 6 / π^2.'
+  authors:
+  - haoruilee
+  responsible_maintainers:
+  - haoruilee
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N37
+  - 11K06
+  - 11L07
+  - 68V20
+sources:
+- title: On the density of coprime tuples of the form (n, ⌊f_1(n)⌋, ..., ⌊f_k(n)⌋), where f_1, ..., f_k are functions from a Hardy field
+  authors:
+  - Vitaly Bergelson
+  - Florian K. Richter
+  type: paper
+  location: https://arxiv.org/abs/1611.08044
+  relationship: formalizes
+  note: 'Original mathematical resolution [BeRi17], Springer (2017), 109-135. This Lean 4 formalization gives a self-contained elementary clean-room proof specialized to f(n) = n^α via the Fejér kernel, Weyl differencing, Kusmin-Landau and iterated derivative exponential-sum estimates, Fourier indicator approximation, and a truncated Möbius sieve.'
+- title: 'Formal Conjectures: ErdosProblems/1149.lean'
+  authors:
+  - The Formal Conjectures Authors
+  type: code
+  location: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1149.lean
+  relationship: references
+  note: 'Statement signature Erdos1149.erdos_1149 and definitions Set.partialDensity / Set.HasDensity matched verbatim for compatibility; https://www.erdosproblems.com/1149.'
+status:
+  scope: 'Complete clean-room proof for all real non-integer α > 0, matching FormalConjectures/ErdosProblems/1149.lean verbatim plus pure-Mathlib unfolded Set.ncard, Nat.gcd over Finset.Icc 1 N, and integer-floor bridges in verification/SemanticBridge.lean.'
+  proof_commit: 4e663aa2a851be5b311206cf587b1885038bac31
+  toolchain: leanprover/lean4:v4.34.1
+  palomar_compatibility: 'main branch pins v4.34.1 (below Palomar Registry minimum v4.35.0-rc2) and omits module headers and comparator.json.'
+  target_theorems:
+  - Erdos1149.erdos_1149
+  - JSP000954.erdos_1149_tendsto
+  - JSP000954Audit.ambient_erdos_1149_unfolded_ncard
+  - JSP000954Audit.ambient_jsp_000954_catalog_gcd
+  - JSP000954Audit.ambient_erdos_1149_int_floor
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: AI coding agents under human direction and independent verification
+    prompting_notes: 'Independent clean-room formalization directed, reviewed, and verified by @haoruilee; zero sorry, zero custom axioms, zero native_decide; checked by Lean 4.34.1 (--trust=0 and per-leaf leanchecker), con-ron --verified, and nanoda_bin 0.4.17.'
+review:
+  status: 'Pre-submission mechanical verification completed (lean-verify audit.py, --trust=0, per-leaf leanchecker, con-ron --verified, nanoda_bin 0.4.17; standard axioms only); independent maintainer review pending.'
